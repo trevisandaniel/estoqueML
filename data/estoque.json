@@ -1,0 +1,11 @@
+{
+    "codproduto": 1,
+    "descricao": "Água Mineral",
+    "subgrupo": "Bebidas",
+    "ano": 2026,
+    "mes": 12,
+    "estoqueInicial": 199,
+    "estoqueAtual": 125,
+    "vendas": 74,
+    "compras": 0
+}
