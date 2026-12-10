@@ -15,3 +15,6 @@ Express	API REST
 HTML + CSS	
 Chart.js
 JSON Dataset
+
+# Pré requisitos
+node na versão 22

@@ -4,10 +4,23 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 node dist/index.js",
+    "test:tf": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 tsx src/test-tensorflow.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs"
+  "type": "commonjs",
+  "dependencies": {
+    "@tensorflow/tfjs-node": "^4.22.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
 }
