@@ -7,7 +7,8 @@
     "dev": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 tsx watch src/index.ts",
     "build": "tsc",
     "start": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 node dist/index.js",
-    "test:tf": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 tsx src/test-tensorflow.ts"
+    "test:tf": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 tsx src/test-tensorflow.ts",
+    "test:preprocess": "tsx src/ml/test-preprocess.ts"
   },
   "keywords": [],
   "author": "",
