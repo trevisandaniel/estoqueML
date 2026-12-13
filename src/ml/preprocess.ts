@@ -59,3 +59,27 @@ export function createSamples(
 
     return samples;
 } 
+
+// Separar treino, validação e teste
+// treino entre jan/24 - out-26
+// validaçao em nov-26
+// teste em dez-26
+export function splitDataset(samples: Sample[]) {
+    const train = samples.filter(sample => 
+        sample.ano < 2026 || (sample.ano === 2026 && sample.mes <= 10)
+    );
+
+    const validation = samples.filter(sample => 
+        sample.ano === 2026 && (sample.mes === 11)
+    );
+
+    const test = samples.filter(sample => 
+        sample.ano === 2026 && sample.mes === 12
+    );
+
+    return {
+        train,
+        validation,
+        test
+    };
+}
