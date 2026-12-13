@@ -18,3 +18,8 @@ JSON Dataset
 
 # Pré requisitos
 node na versão 22
+
+##
+Neste projeto vamos utilizar os dados que existem em /data/estoque.json e treinar com os valores existentes de jan-24 até out-26, validar em nov-2026 e testar em dez-26.
+
+Após isso, vamos fazer a previsão para jan-27
