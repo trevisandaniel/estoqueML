@@ -10,7 +10,9 @@
     "test:tf": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 tsx src/test-tensorflow.ts",
     "test:preprocess": "tsx src/ml/test-preprocess.ts",
     "test:normalize": "tsx src/ml/test-normalize.ts",
-    "test:tensors": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 tsx src/ml/test-tensors.ts"
+    "test:tensors": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 tsx src/ml/test-tensors.ts",
+    "test:model": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 tsx src/ml/test-model.ts",
+    "train": "TF_CPP_MIN_LOG_LEVEL=2 NODE_OPTIONS=--disable-warning=DEP0051 tsx src/ml/train.ts"
   },
   "keywords": [],
   "author": "",
