@@ -101,11 +101,3 @@ Valores menores indicam erros menores. O desempenho em um único mês pode varia
 | `npm run test:tensors` | Conferir as dimensões dos tensores |
 | `npm run test:model` | Exibir a estrutura da rede neural |
 | `npx tsx src/ml/test-replenishment.ts` | Testar os cálculos de reposição e as métricas de erro |
-
-## Publicação no GitHub Pages
-
-1. Em [Settings → Pages](https://github.com/trevisandaniel/estoqueML/settings/pages), selecione **GitHub Actions** em **Build and deployment → Source**.
-2. Envie o [workflow de publicação](.github/workflows/pages.yml) para a branch `main`.
-3. Acompanhe a execução **Publicar no GitHub Pages** na [aba Actions](https://github.com/trevisandaniel/estoqueML/actions). Quando a etapa `deploy` terminar, abra o [estoqueML](https://trevisandaniel.github.io/estoqueML/).
-
-A cada push na `main`, o workflow usa a versão do Node.js indicada em `.nvmrc`, instala as dependências com `npm ci`, executa `npm run build` e publica apenas o conteúdo de `dist/`. Mantenha essa pasta fora do Git. Para repetir a publicação sem um novo commit, abra o workflow na aba **Actions** e escolha **Run workflow** na branch `main`.
