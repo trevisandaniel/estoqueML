@@ -1,7 +1,14 @@
-import * as tf from "@tensorflow/tfjs-node";
+import * as tf from "@tensorflow/tfjs";
+
+import { Inventory } from "../types/inventory";
 
 import {
-    loadDataset,
+    TrainingConfig,
+    TrainingProgress,
+    TrainingResult
+} from "../types/training";
+
+import {
     createSamples,
     splitDataset
 } from "./preprocess";
@@ -14,11 +21,15 @@ import {
 import { createTensors } from "./tensors";
 import { createModel } from "./model";
 
-async function main() {
+export async function trainModel(
+    dataset: Inventory[],
+    config: TrainingConfig,
+    onProgress?: (progress: TrainingProgress) => void
+): Promise<TrainingResult> {
+
     await tf.ready();
 
-    // 1. Carregar e preparar os dados
-    const dataset = loadDataset();
+    // 1. Preparar os dados
     const samples = createSamples(dataset);
 
     const { train, validation } =
@@ -47,64 +58,70 @@ async function main() {
     );
 
     // 4. Criar a rede neural
-    const model = createModel();
+    const model = createModel(config.learningRate);
+
+    const history: TrainingProgress[] = [];
 
     try {
-        // 5. Treinar a rede neural
-        console.log("Iniciando treinamento...\n");
 
-        const history = await model.fit(
+        // 5. Executar o treinamento
+        await model.fit(
             trainTensors.xs,
             trainTensors.ys,
             {
-                epochs: 200,
-                batchSize: 16,
+                epochs: config.epochs,
+                batchSize: config.batchSize,
                 shuffle: true,
+                verbose: 0,
 
                 validationData: [
                     validationTensors.xs,
                     validationTensors.ys
                 ],
 
-                verbose: 0,
-
                 callbacks: {
-                    onEpochEnd: (epoch, logs) => {
-                        if (
-                            epoch === 0 ||
-                            (epoch + 1) % 10 === 0
-                        ) {
-                            console.log(
-                                `Epoch ${epoch + 1} | ` +
-                                `Loss: ${logs?.loss.toFixed(6)} | ` +
-                                `MAE: ${logs?.mae.toFixed(6)} | ` +
-                                `Val Loss: ${logs?.val_loss.toFixed(6)} | ` +
-                                `Val MAE: ${logs?.val_mae.toFixed(6)}`
-                            );
-                        }
+                    onEpochEnd: async (epoch, logs) => {
+
+                        const progress: TrainingProgress = {
+                            epoch: epoch + 1,
+                            totalEpochs: config.epochs,
+                            loss: logs?.loss ?? 0,
+                            mae: logs?.mae ?? 0,
+                            valLoss: logs?.val_loss ?? 0,
+                            valMae: logs?.val_mae ?? 0
+                        };
+
+                        history.push(progress);
+
+                        onProgress?.(progress);
+
+                        await tf.nextFrame();
                     }
                 }
             }
         );
 
-        console.log("\nTreinamento concluído!");
+        // 6. Retornar o modelo treinado
+        return {
+            model,
+            scaler,
+            history
+        };
 
-        console.log(
-            "Épocas executadas:",
-            history.epoch.length
-        );
+    } catch (error) {
+
+        model.dispose();
+
+        throw error;
 
     } finally {
-        // 6. Liberar recursos
+
+        // 7. Liberar os tensores
         tf.dispose([
             trainTensors.xs,
             trainTensors.ys,
             validationTensors.xs,
             validationTensors.ys
         ]);
-
-        model.dispose();
     }
 }
-
-main().catch(console.error);

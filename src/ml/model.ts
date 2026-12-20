@@ -1,29 +1,29 @@
-import * as tf from "@tensorflow/tfjs-node";
+import * as tf from "@tensorflow/tfjs";
 
-export function createModel(): tf.Sequential {
+export function createModel(
+    learningRate: number = 0.001
+): tf.Sequential {
+
     const model = tf.sequential();
 
-    // Primeira camada oculta
     model.add(tf.layers.dense({
         inputShape: [4],
         units: 8,
         activation: "relu"
     }));
 
-    // Segunda camada oculta
     model.add(tf.layers.dense({
         units: 4,
         activation: "relu"
     }));
 
-    // Camada de saída
     model.add(tf.layers.dense({
         units: 1,
         activation: "linear"
     }));
 
     model.compile({
-        optimizer: tf.train.adam(0.001),
+        optimizer: tf.train.adam(learningRate),
         loss: "meanSquaredError",
         metrics: ["mae"]
     });

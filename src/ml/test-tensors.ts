@@ -1,7 +1,8 @@
-import * as tf from "@tensorflow/tfjs-node";
+import data from "../../public/data/dataset.json";
+import { validateDataset } from "./validate";
+import * as tf from "@tensorflow/tfjs";
 
 import {
-    loadDataset,
     createSamples,
     splitDataset
 } from "./preprocess";
@@ -16,7 +17,7 @@ import { createTensors } from "./tensors";
 async function main() {
     await tf.ready();
 
-    const dataset = loadDataset();
+    const dataset = validateDataset(data);
     const samples = createSamples(dataset);
 
     const { train, validation, test } =

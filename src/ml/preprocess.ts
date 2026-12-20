@@ -1,14 +1,41 @@
-import { readFileSync } from "node:fs";
 import { Inventory } from "../types/inventory";
 import { Sample } from "../types/sample";
+import { validateDataset } from "./validate";
 
-export function loadDataset(): Inventory[] {
-    const content = readFileSync(
-        "data/estoque.json",
-        "utf-8"
+export async function loadDataset(): Promise<Inventory[]> {
+
+    const response = await fetch(
+        `${import.meta.env.BASE_URL}data/dataset.json`
     );
 
-    return JSON.parse(content) as Inventory[];
+    if (!response.ok) {
+        throw new Error("Erro ao carregar dataset padrão");
+    }
+
+    return validateDataset(await response.json());
+}
+
+export async function loadCustomDataset(
+    file: File
+): Promise<Inventory[]> {
+
+    const content = await file.text();
+
+    return validateDataset(JSON.parse(content));
+}
+
+export function getPeriod(
+    ano: number,
+    mes: number
+): number {
+    return ano * 12 + (mes - 1);
+}
+
+export function parsePeriod(period: number) {
+    return {
+        ano: Math.floor(period / 12),
+        mes: (period % 12) + 1
+    };
 }
 
 //agrupar os registros por produto para não
@@ -19,7 +46,7 @@ export function groupByProduct(
     const groups = new Map<number, Inventory[]>();
 
     for (const item of dataset) {
-        if(!groups.has(item.codproduto)) {
+        if (!groups.has(item.codproduto)) {
             groups.set(item.codproduto, []);
         }
 
@@ -36,11 +63,29 @@ export function createSamples(
     const groups = groupByProduct(dataset);
     const samples: Sample[] = [];
 
-    for(const [codproduto, history] of groups) {
+    for (const [codproduto, history] of groups) {
         history.sort((a, b) => a.ano - b.ano || a.mes - b.mes);
 
-        for(let i = 3; i < history.length; i++) {
+        for (let i = 3; i < history.length; i++) {
             const current = history[i];
+
+            const period = getPeriod(
+                current.ano,
+                current.mes
+            );
+
+            const consecutive = [1, 2, 3].every(lag => {
+                const previous = history[i - lag];
+
+                return getPeriod(
+                    previous.ano,
+                    previous.mes
+                ) === period - lag;
+            });
+
+            if (!consecutive) {
+                continue;
+            }
 
             samples.push({
                 codproduto,
@@ -58,28 +103,51 @@ export function createSamples(
     }
 
     return samples;
-} 
+}
 
 // Separar treino, validação e teste
-// treino entre jan/24 - out-26
-// validaçao em nov-26
-// teste em dez-26
 export function splitDataset(samples: Sample[]) {
-    const train = samples.filter(sample => 
-        sample.ano < 2026 || (sample.ano === 2026 && sample.mes <= 10)
+    if (samples.length === 0) {
+        throw new Error("Nenhuma amostra disponível");
+    }
+
+    const lastPeriod = samples.reduce(
+        (max, sample) => Math.max(
+            max,
+            getPeriod(sample.ano, sample.mes)
+        ),
+        -Infinity
     );
 
-    const validation = samples.filter(sample => 
-        sample.ano === 2026 && (sample.mes === 11)
+    const validationPeriod = lastPeriod - 1;
+
+    const train = samples.filter(sample =>
+        getPeriod(sample.ano, sample.mes)
+            < validationPeriod
     );
 
-    const test = samples.filter(sample => 
-        sample.ano === 2026 && sample.mes === 12
+    const validation = samples.filter(sample =>
+        getPeriod(sample.ano, sample.mes)
+            === validationPeriod
     );
+
+    const test = samples.filter(sample =>
+        getPeriod(sample.ano, sample.mes)
+            === lastPeriod
+    );
+
+    if (!train.length || !validation.length || !test.length) {
+        throw new Error(
+            "Histórico insuficiente para treinamento, validação e teste"
+        );
+    }
 
     return {
         train,
         validation,
-        test
+        test,
+        validationPeriod: parsePeriod(validationPeriod),
+        testPeriod: parsePeriod(lastPeriod),
+        forecastPeriod: parsePeriod(lastPeriod + 1)
     };
 }

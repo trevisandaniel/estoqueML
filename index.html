@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>estoqueML</title>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <h1>estoqueML</h1>
+            <p>Machine Learning para previsão de demanda</p>
+        </header>
+
+        <!-- DATASET -->
+        <section class="card">
+
+            <h2>01 — Dataset</h2>
+
+            <p id="dataset-status">
+                Carregando dataset padrão...
+            </p>
+
+            <div class="actions">
+                <button id="default-dataset">
+                    Dataset padrão
+                </button>
+
+                <input
+                    type="file"
+                    id="dataset-file"
+                    accept=".json,application/json"
+                >
+            </div>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    <span>Registros</span>
+                    <strong id="total-records">0</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Produtos</span>
+                    <strong id="total-products">0</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Meses</span>
+                    <strong id="total-months">0</strong>
+                </div>
+
+            </div>
+
+            <p id="dataset-period"></p>
+
+        </section>
+
+        <!-- TREINAMENTO -->
+        <section class="card">
+
+            <h2>02 — Treinamento</h2>
+
+            <div class="fields">
+
+                <label>
+                    Epochs
+                    <input
+                        id="epochs"
+                        type="number" required
+                        value="200"
+                        min="1"
+                        max="1000"
+                    >
+                </label>
+
+                <label>
+                    Batch size
+                    <input
+                        id="batch-size"
+                        type="number" required
+                        value="16"
+                        min="1"
+                    >
+                </label>
+
+                <label>
+                    Learning rate
+                    <input
+                        id="learning-rate"
+                        type="number" required
+                        value="0.001"
+                        min="0.000001"
+                        step="any"
+                    >
+                </label>
+
+            </div>
+
+            <button id="train-button" disabled>
+                Iniciar treinamento
+            </button>
+
+            <progress
+                id="training-progress"
+                value="0"
+                max="100"
+            ></progress>
+
+            <p id="training-status">
+                Aguardando treinamento...
+            </p>
+
+            <canvas id="loss-chart"></canvas>
+            <canvas id="mae-chart"></canvas>
+
+        </section>
+
+        <!-- PREVISÃO -->
+        <section class="card">
+
+            <h2>03 — Previsão de vendas</h2>
+
+            <label for="product-select">
+                Selecione um produto
+            </label>
+
+            <select id="product-select" disabled>
+                <option value="">
+                    Treine o modelo primeiro
+                </option>
+            </select>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    <span>Estoque atual</span>
+                    <strong id="current-stock">--</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Última venda mensal</span>
+                    <strong id="last-sales">--</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Previsão de vendas</span>
+                    <strong id="forecast-sales">--</strong>
+                </div>
+
+            </div>
+
+            <p id="forecast-period"></p>
+
+            <div id="product-details" hidden>
+                <div class="toolbar">
+                    <label>Histórico de vendas
+                        <select id="months">
+                            <option value="3">3 meses</option>
+                            <option value="6">6 meses</option>
+                            <option value="12" selected>12 meses</option>
+                        </select>
+                    </label>
+                    <label class="toggle"><input type="checkbox" id="show-stock"> Mostrar estoque atual</label>
+                </div>
+                <div class="plot"><canvas id="forecast-chart" aria-label="Vendas mensais e previsão"></canvas></div>
+
+                <div class="toolbar">
+                    <h3>Reposição sugerida</h3>
+                    <label>Margem de segurança (%)
+                        <input id="margin" type="number" required min="0" step="any" value="20">
+                    </label>
+                </div>
+                <div class="metrics">
+                    <div class="metric"><span>Estoque de segurança</span><strong id="reserve"></strong></div>
+                    <div class="metric"><span>Compra sugerida</span><strong id="purchase"></strong></div>
+                    <div class="metric"><span>Cobertura estimada</span><strong id="coverage"></strong></div>
+                </div>
+                <strong id="stock-status" role="status"></strong>
+                <p>A compra cobre a previsão mais a reserva, descontando o estoque atual. A cobertura considera vendas uniformes em 30 dias.</p>
+            </div>
+        </section>
+
+        <section class="card" id="evaluation" hidden>
+            <h2>04 — Qualidade da previsão</h2>
+            <p id="test-period"></p>
+            <div class="metrics">
+                <div class="metric"><span>Erro absoluto médio (MAE)</span><strong id="mae"></strong></div>
+                <div class="metric"><span>Raiz do erro quadrático médio (RMSE)</span><strong id="rmse"></strong></div>
+                <div class="metric"><span>Erro absoluto ponderado (WAPE)</span><strong id="wape"></strong></div>
+            </div>
+            <p>Quanto menores os erros, melhor. O RMSE dá mais peso a grandes desvios. O WAPE compara o erro absoluto total com as vendas totais.</p>
+            <div class="comparison"><div class="plot"><canvas id="test-chart" aria-label="Vendas reais e previstas por produto"></canvas></div></div>
+
+        </section>
+
+        <footer>
+            estoqueML · TensorFlow.js
+        </footer>
+
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+
+</body>
+</html>

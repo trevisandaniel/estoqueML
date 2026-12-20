@@ -1,4 +1,4 @@
-import * as tf from "@tensorflow/tfjs-node";
+import * as tf from "@tensorflow/tfjs";
 import { Sample } from "../types/sample";
 
 export function createTensors(samples: Sample[]) {

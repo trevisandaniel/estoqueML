@@ -1,5 +1,6 @@
+import data from "../../public/data/dataset.json";
+import { validateDataset } from "./validate";
 import {
-    loadDataset,
     createSamples,
     splitDataset
 } from "./preprocess";
@@ -10,7 +11,7 @@ import {
     denormalize
 } from "./normalize";
 
-const dataset = loadDataset();
+const dataset = validateDataset(data);
 const samples = createSamples(dataset);
 
 const { train, validation, test } =

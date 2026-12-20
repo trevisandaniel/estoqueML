@@ -1,6 +1,8 @@
-import { createSamples, loadDataset, splitDataset } from "./preprocess";
+import data from "../../public/data/dataset.json";
+import { validateDataset } from "./validate";
+import { createSamples, splitDataset } from "./preprocess";
 
-const dataset = loadDataset();
+const dataset = validateDataset(data);
 const samples = createSamples(dataset);
 const { train, validation, test } = splitDataset(samples);
 
